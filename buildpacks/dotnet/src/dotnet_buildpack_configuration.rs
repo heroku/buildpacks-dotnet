@@ -52,8 +52,8 @@ impl DotnetBuildpackConfiguration {
             execution_environment: env
                 .get_string_lossy("CNB_EXEC_ENV")
                 .as_deref()
-                .map_or_else(
-                    || Ok(ExecutionEnvironment::Production),
+                .map_or(
+                    Ok(ExecutionEnvironment::Production),
                     ExecutionEnvironment::from_str,
                 )
                 .map_err(DotnetBuildpackConfigurationError::ExecutionEnvironment)?,
