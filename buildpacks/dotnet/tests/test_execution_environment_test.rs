@@ -1,4 +1,5 @@
 use indoc::formatdoc;
+use libcnb::data::execution_environment;
 use libcnb_test::{ContainerConfig, TestRunner, assert_contains, assert_empty};
 
 use crate::tests::{default_build_config, get_dotnet_arch};
@@ -7,7 +8,8 @@ use crate::tests::{default_build_config, get_dotnet_arch};
 #[ignore = "integration test"]
 fn test_restore_dotnet_tools() {
     TestRunner::default().build(
-        default_build_config("tests/fixtures/console_with_dotnet_tool").env("CNB_EXEC_ENV", "test"),
+        default_build_config("tests/fixtures/console_with_dotnet_tool")
+            .execution_environment(execution_environment!("test")),
         |context| {
             assert_empty!(context.pack_stderr);
             assert_contains!(
@@ -29,7 +31,7 @@ fn test_restore_dotnet_tools() {
 #[ignore = "integration test"]
 fn test_sdk_installation_and_launch_process() {
     let mut config = default_build_config("tests/fixtures/project_with_nuget_sdk_and_global_json");
-    config.env("CNB_EXEC_ENV", "test");
+    config.execution_environment(execution_environment!("test"));
 
     TestRunner::default().build(&config, |context| {
         assert_empty!(context.pack_stderr);
@@ -60,7 +62,7 @@ fn test_sdk_installation_and_launch_process() {
 #[ignore = "integration test"]
 fn test_solution_and_project_with_spaces_in_file_and_folder_paths() {
     let mut config = default_build_config("tests/fixtures/solution_with_spaces");
-    config.env("CNB_EXEC_ENV", "test");
+    config.execution_environment(execution_environment!("test"));
 
     TestRunner::default().build(&config, |context| {
         assert_empty!(context.pack_stderr);
