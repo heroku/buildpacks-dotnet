@@ -1,4 +1,4 @@
-api = "0.10"
+api = "0.12"
 
 [buildpack]
 id = "heroku/dotnet"
@@ -7,6 +7,7 @@ name = "Heroku .NET"
 homepage = "https://github.com/heroku/buildpacks-dotnet"
 description = "Heroku's buildpack for .NET applications."
 keywords = ["dotnet", ".NET", "heroku"]
+exec-env = ["production", "test"]
 
 [[buildpack.licenses]]
 type = "BSD-3-Clause"

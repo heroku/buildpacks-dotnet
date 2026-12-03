@@ -1017,8 +1017,7 @@ checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
 [[package]]
 name = "libcnb"
 version = "0.32.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "80dcc36c02b5d0b0ffac0692ae55b10ece86c85e5a744ce052ff87b87d2fe621"
+source = "git+https://github.com/heroku/libcnb.rs?rev=7e604d0ceefa42d7d9f2dd64ae88d447132bbae0#7e604d0ceefa42d7d9f2dd64ae88d447132bbae0"
 dependencies = [
  "libcnb-common",
  "libcnb-data",
@@ -1038,8 +1037,7 @@ dependencies = [
 [[package]]
 name = "libcnb-common"
 version = "0.32.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "26c5393baee051f3ec08584bd31832ba0036c27ee7bde874a00e56cf9c663368"
+source = "git+https://github.com/heroku/libcnb.rs?rev=7e604d0ceefa42d7d9f2dd64ae88d447132bbae0#7e604d0ceefa42d7d9f2dd64ae88d447132bbae0"
 dependencies = [
  "serde",
  "thiserror 2.0.21",
@@ -1049,8 +1047,7 @@ dependencies = [
 [[package]]
 name = "libcnb-data"
 version = "0.32.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "37e961e27286968c5f2a78f981bb8bebc77edfb4e8e9c9d2dd94feb5f3e0ec56"
+source = "git+https://github.com/heroku/libcnb.rs?rev=7e604d0ceefa42d7d9f2dd64ae88d447132bbae0#7e604d0ceefa42d7d9f2dd64ae88d447132bbae0"
 dependencies = [
  "fancy-regex",
  "libcnb-proc-macros",
@@ -1063,8 +1060,7 @@ dependencies = [
 [[package]]
 name = "libcnb-package"
 version = "0.32.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "41c27afe6b02a719a6b155937dc6cf9e1f9fd33aacc570665e6d5a3394ecc474"
+source = "git+https://github.com/heroku/libcnb.rs?rev=7e604d0ceefa42d7d9f2dd64ae88d447132bbae0#7e604d0ceefa42d7d9f2dd64ae88d447132bbae0"
 dependencies = [
  "cargo_metadata",
  "ignore",
@@ -1080,8 +1076,7 @@ dependencies = [
 [[package]]
 name = "libcnb-proc-macros"
 version = "0.32.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "85aebeb2eb1701433e78f9b4adc7105abd1d333ba3ec4a7f9154e2342cd04926"
+source = "git+https://github.com/heroku/libcnb.rs?rev=7e604d0ceefa42d7d9f2dd64ae88d447132bbae0#7e604d0ceefa42d7d9f2dd64ae88d447132bbae0"
 dependencies = [
  "cargo_metadata",
  "fancy-regex",
@@ -1092,8 +1087,7 @@ dependencies = [
 [[package]]
 name = "libcnb-test"
 version = "0.32.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cdd74ba31a0a9144a87bd4a3df450fb09fc995d497a0f56688e5e14f9769e8ac"
+source = "git+https://github.com/heroku/libcnb.rs?rev=7e604d0ceefa42d7d9f2dd64ae88d447132bbae0#7e604d0ceefa42d7d9f2dd64ae88d447132bbae0"
 dependencies = [
  "fastrand",
  "fs_extra",
@@ -1108,8 +1102,7 @@ dependencies = [
 [[package]]
 name = "libherokubuildpack"
 version = "0.32.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ed4759ca3fe2189da36709f63724c2075f467e091ae5bf8c279934c8ecb79654"
+source = "git+https://github.com/heroku/libcnb.rs?rev=7e604d0ceefa42d7d9f2dd64ae88d447132bbae0#7e604d0ceefa42d7d9f2dd64ae88d447132bbae0"
 dependencies = [
  "flate2",
  "hex",
