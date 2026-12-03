@@ -151,12 +151,13 @@ impl Buildpack for DotnetBuildpack {
             ));
         }
 
-        let sdk_scope = if context.execution_environment == execution_environment!("test") {
+        let sdk_available_at_launch =
+            context.execution_environment == execution_environment!("test");
+        let sdk_scope = if sdk_available_at_launch {
             Scope::All
         } else {
             Scope::Build
         };
-        let sdk_available_at_launch = matches!(sdk_scope, Scope::Launch | Scope::All);
 
         let sdk_layer = layers::sdk::handle(&context, sdk_available_at_launch, &sdk_artifact)?;
         let sdk_xdg_runtime_dir = sdk_available_at_launch
@@ -235,7 +236,7 @@ impl Buildpack for DotnetBuildpack {
         }
 
         let mut launch_builder = LaunchBuilder::new();
-        if context.execution_environment == execution_environment!("test") {
+        if sdk_available_at_launch {
             launch_builder.process(Process::from(DotnetTestCommand {
                 path: solution.path,
                 configuration: buildpack_configuration.build_configuration,
