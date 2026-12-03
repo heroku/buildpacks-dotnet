@@ -1,8 +1,21 @@
 use indoc::formatdoc;
 use libcnb::data::execution_environment;
-use libcnb_test::{ContainerConfig, TestRunner, assert_contains, assert_empty};
+use libcnb_test::{ContainerConfig, PackResult, TestRunner, assert_contains, assert_empty};
 
 use crate::tests::{default_build_config, get_dotnet_arch};
+
+#[test]
+#[ignore = "integration test"]
+fn unsupported_execution_environment() {
+    TestRunner::default().build(
+        default_build_config("tests/fixtures/console_with_dotnet_tool")
+            .execution_environment(execution_environment!("unsupported"))
+            .expected_pack_result(PackResult::Failure),
+        |context| {
+            assert_contains!(context.pack_stdout, "No buildpack groups passed detection");
+        },
+    );
+}
 
 #[test]
 #[ignore = "integration test"]

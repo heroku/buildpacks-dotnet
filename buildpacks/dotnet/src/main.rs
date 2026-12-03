@@ -20,7 +20,7 @@ use crate::dotnet::runtime_identifier;
 use crate::dotnet::solution::Solution;
 use crate::dotnet::target_framework_moniker::{ParseTargetFrameworkError, TargetFrameworkMoniker};
 use crate::dotnet_buildpack_configuration::{
-    DotnetBuildpackConfiguration, DotnetBuildpackConfigurationError, ExecutionEnvironment,
+    DotnetBuildpackConfiguration, DotnetBuildpackConfigurationError,
 };
 use crate::dotnet_sdk_command::{DotnetPublishCommand, DotnetTestCommand};
 use crate::layers::sdk::SdkLayerError;
@@ -33,6 +33,7 @@ use indoc::{formatdoc, printdoc};
 use inventory::artifact::{Arch, Os};
 use inventory::{Inventory, ParseInventoryError};
 use libcnb::build::{BuildContext, BuildResult, BuildResultBuilder};
+use libcnb::data::execution_environment;
 use libcnb::data::launch::{LaunchBuilder, Process};
 use libcnb::data::layer_name;
 use libcnb::detect::{DetectContext, DetectResult, DetectResultBuilder};
@@ -150,9 +151,10 @@ impl Buildpack for DotnetBuildpack {
             ));
         }
 
-        let sdk_scope = match buildpack_configuration.execution_environment {
-            ExecutionEnvironment::Production => Scope::Build,
-            ExecutionEnvironment::Test => Scope::All,
+        let sdk_scope = if context.execution_environment == execution_environment!("test") {
+            Scope::All
+        } else {
+            Scope::Build
         };
         let sdk_available_at_launch = matches!(sdk_scope, Scope::Launch | Scope::All);
 
@@ -233,64 +235,60 @@ impl Buildpack for DotnetBuildpack {
         }
 
         let mut launch_builder = LaunchBuilder::new();
-        match buildpack_configuration.execution_environment {
-            ExecutionEnvironment::Production => {
-                print::bullet("Publish app");
+        if context.execution_environment == execution_environment!("test") {
+            launch_builder.process(Process::from(DotnetTestCommand {
+                path: solution.path,
+                configuration: buildpack_configuration.build_configuration,
+                verbosity_level: buildpack_configuration.msbuild_verbosity_level,
+            }));
+        } else {
+            print::bullet("Publish app");
 
-                let mut publish_command = Command::from(DotnetPublishCommand {
-                    path: solution.path.clone(),
-                    configuration: buildpack_configuration.build_configuration,
-                    runtime_identifier: runtime_identifier::get_runtime_identifier(
-                        sdk_artifact.os,
-                        sdk_artifact.arch,
-                    ),
-                    verbosity_level: buildpack_configuration.msbuild_verbosity_level,
-                });
-                publish_command
-                    .current_dir(&context.app_dir)
-                    .envs(&command_env);
+            let mut publish_command = Command::from(DotnetPublishCommand {
+                path: solution.path.clone(),
+                configuration: buildpack_configuration.build_configuration,
+                runtime_identifier: runtime_identifier::get_runtime_identifier(
+                    sdk_artifact.os,
+                    sdk_artifact.arch,
+                ),
+                verbosity_level: buildpack_configuration.msbuild_verbosity_level,
+            });
+            publish_command
+                .current_dir(&context.app_dir)
+                .envs(&command_env);
 
-                print::sub_stream_with(
-                    format!("Running {}", style::command(publish_command.name())),
-                    |stdout, stderr| publish_command.stream_output(stdout, stderr),
-                )
-                .map_err(DotnetBuildpackError::PublishCommand)?;
-                if !sdk_available_at_launch {
-                    layers::runtime::handle(&context, &sdk_layer.path())?;
-                }
-
-                print::bullet("Process types");
-                print::sub_bullet("Detecting process types from published artifacts");
-                let processes =
-                    launch_process::detect_solution_processes(&context.app_dir, &solution);
-                if processes.is_empty() {
-                    print::sub_bullet("No processes were detected");
-                } else {
-                    for process in &processes {
-                        print::sub_bullet(format!(
-                            "Found {}: {}",
-                            style::value(process.r#type.to_string()),
-                            process.command.join(" ")
-                        ));
-                    }
-                    if Path::exists(&context.app_dir.join("Procfile")) {
-                        print::sub_bullet("Procfile detected");
-                        print::sub_bullet(
-                            "Skipping process type registration (add process types to your Procfile as needed)",
-                        );
-                    } else {
-                        launch_builder.processes(processes.clone());
-                        print::sub_bullet("No Procfile detected");
-                        print::sub_bullet("Registering detected process types as launch processes");
-                    }
-                }
+            print::sub_stream_with(
+                format!("Running {}", style::command(publish_command.name())),
+                |stdout, stderr| publish_command.stream_output(stdout, stderr),
+            )
+            .map_err(DotnetBuildpackError::PublishCommand)?;
+            if !sdk_available_at_launch {
+                layers::runtime::handle(&context, &sdk_layer.path())?;
             }
-            ExecutionEnvironment::Test => {
-                launch_builder.process(Process::from(DotnetTestCommand {
-                    path: solution.path,
-                    configuration: buildpack_configuration.build_configuration,
-                    verbosity_level: buildpack_configuration.msbuild_verbosity_level,
-                }));
+
+            print::bullet("Process types");
+            print::sub_bullet("Detecting process types from published artifacts");
+            let processes = launch_process::detect_solution_processes(&context.app_dir, &solution);
+            if processes.is_empty() {
+                print::sub_bullet("No processes were detected");
+            } else {
+                for process in &processes {
+                    print::sub_bullet(format!(
+                        "Found {}: {}",
+                        style::value(process.r#type.to_string()),
+                        process.command.join(" ")
+                    ));
+                }
+                if Path::exists(&context.app_dir.join("Procfile")) {
+                    print::sub_bullet("Procfile detected");
+                    print::sub_bullet(
+                        "Skipping process type registration (add process types to your Procfile as needed)",
+                    );
+                } else {
+                    launch_builder.processes(processes.clone());
+                    print::sub_bullet("No Procfile detected");
+                    print::sub_bullet("Registering detected process types as launch processes");
+                }
             }
         }
 

@@ -7,14 +7,12 @@ use std::str::FromStr;
 #[derive(Debug, PartialEq)]
 pub(crate) struct DotnetBuildpackConfiguration {
     pub(crate) build_configuration: Option<String>,
-    pub(crate) execution_environment: ExecutionEnvironment,
     pub(crate) msbuild_verbosity_level: Option<VerbosityLevel>,
     pub(crate) solution_file: Option<PathBuf>,
 }
 
 #[derive(Debug, PartialEq)]
 pub(crate) enum DotnetBuildpackConfigurationError {
-    ExecutionEnvironment(ExecutionEnvironmentError),
     VerbosityLevel(ParseVerbosityLevelError),
     SolutionFileInvalidExtension(PathBuf),
     SolutionFileContainsPath(PathBuf),
@@ -49,14 +47,6 @@ impl DotnetBuildpackConfiguration {
             build_configuration: env
                 .get_string_lossy("BUILD_CONFIGURATION")
                 .or_else(|| msbuild_config?.configuration.clone()),
-            execution_environment: env
-                .get_string_lossy("CNB_EXEC_ENV")
-                .as_deref()
-                .map_or(
-                    Ok(ExecutionEnvironment::Production),
-                    ExecutionEnvironment::from_str,
-                )
-                .map_err(DotnetBuildpackConfigurationError::ExecutionEnvironment)?,
             msbuild_verbosity_level: env
                 .get_string_lossy("MSBUILD_VERBOSITY_LEVEL")
                 .as_deref()
@@ -66,31 +56,6 @@ impl DotnetBuildpackConfiguration {
                 .map_err(DotnetBuildpackConfigurationError::VerbosityLevel)?,
             solution_file,
         })
-    }
-}
-
-#[derive(Debug, PartialEq)]
-pub(crate) enum ExecutionEnvironment {
-    Production,
-    Test,
-}
-
-#[derive(Debug, PartialEq)]
-pub(crate) enum ExecutionEnvironmentError {
-    UnsupportedExecutionEnvironment(String),
-}
-
-impl FromStr for ExecutionEnvironment {
-    type Err = ExecutionEnvironmentError;
-
-    fn from_str(cnb_exec_env: &str) -> Result<Self, Self::Err> {
-        match cnb_exec_env {
-            "production" => Ok(ExecutionEnvironment::Production),
-            "test" => Ok(ExecutionEnvironment::Test),
-            _ => Err(ExecutionEnvironmentError::UnsupportedExecutionEnvironment(
-                cnb_exec_env.to_string(),
-            )),
-        }
     }
 }
 
@@ -158,7 +123,6 @@ mod tests {
             result,
             DotnetBuildpackConfiguration {
                 build_configuration: None,
-                execution_environment: ExecutionEnvironment::Production,
                 msbuild_verbosity_level: None,
                 solution_file: None
             }
@@ -224,14 +188,12 @@ mod tests {
         let env = create_env(&[
             ("BUILD_CONFIGURATION", "Release"),
             ("MSBUILD_VERBOSITY_LEVEL", "Detailed"),
-            ("CNB_EXEC_ENV", "test"),
             ("SOLUTION_FILE", "env-solution.sln"),
         ]);
         let result =
             DotnetBuildpackConfiguration::try_from_env_and_project_toml(&env, None).unwrap();
 
         assert_eq!(result.build_configuration, Some("Release".to_string()));
-        assert_eq!(result.execution_environment, ExecutionEnvironment::Test);
         assert_eq!(
             result.msbuild_verbosity_level,
             Some(VerbosityLevel::Detailed)
@@ -239,31 +201,6 @@ mod tests {
         assert_eq!(
             result.solution_file,
             Some(PathBuf::from("env-solution.sln"))
-        );
-    }
-
-    #[test]
-    fn test_parse_execution_environment() {
-        assert_eq!("production".parse(), Ok(ExecutionEnvironment::Production));
-        assert_eq!("test".parse(), Ok(ExecutionEnvironment::Test));
-        assert_eq!(
-            "invalid".parse::<ExecutionEnvironment>(),
-            Err(ExecutionEnvironmentError::UnsupportedExecutionEnvironment(
-                "invalid".to_string()
-            ))
-        );
-    }
-
-    #[test]
-    fn test_parse_buildpack_configuration_unsupported_execution_environment_error() {
-        let env = create_env(&[("CNB_EXEC_ENV", "invalid")]);
-        let result = DotnetBuildpackConfiguration::try_from_env_and_project_toml(&env, None);
-
-        assert_eq!(
-            result,
-            Err(DotnetBuildpackConfigurationError::ExecutionEnvironment(
-                ExecutionEnvironmentError::UnsupportedExecutionEnvironment("invalid".to_string())
-            ))
         );
     }
 
