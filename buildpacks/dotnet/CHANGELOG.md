@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Updated libcnb to 0.32.2, which fixes events emitted by `on_error` being dropped from traces. ([#500](https://github.com/heroku/buildpacks-dotnet/pull/500))
 
+### Added
+
+- Support for .NET SDK versions: 10.0.116, 10.0.405, 11.0.101.
+
 ## [1.3.0] - 2026-11-11
 
 ### Changed
