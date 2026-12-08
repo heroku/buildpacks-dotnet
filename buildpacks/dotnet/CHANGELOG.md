@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-08
+
 ### Changed
 
 - Updated libcnb to 0.32.2, which fixes events emitted by `on_error` being dropped from traces. ([#500](https://github.com/heroku/buildpacks-dotnet/pull/500))
@@ -499,7 +501,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial implementation.
 
-[unreleased]: https://github.com/heroku/buildpacks-dotnet/compare/v1.3.0...HEAD
+[unreleased]: https://github.com/heroku/buildpacks-dotnet/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/heroku/buildpacks-dotnet/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/heroku/buildpacks-dotnet/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/heroku/buildpacks-dotnet/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/heroku/buildpacks-dotnet/compare/v1.1.0...v1.1.1
