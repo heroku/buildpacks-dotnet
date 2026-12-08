@@ -4,7 +4,7 @@ use crate::dotnet::global_json::SdkConfigError;
 use crate::dotnet::target_framework_moniker::ParseTargetFrameworkError;
 use crate::dotnet::{project, solution};
 use crate::dotnet_buildpack_configuration::{
-    DotnetBuildpackConfigurationError, ExecutionEnvironmentError, ParseVerbosityLevelError,
+    DotnetBuildpackConfigurationError, ParseVerbosityLevelError,
 };
 use crate::layers::sdk::SdkLayerError;
 use bullet_stream::{Print, fun_run, style};
@@ -449,22 +449,6 @@ fn on_buildpack_error_with_writer(error: &DotnetBuildpackError, mut writer: impl
                     None,
                 );
             }
-            DotnetBuildpackConfigurationError::ExecutionEnvironment(error) => match error {
-                ExecutionEnvironmentError::UnsupportedExecutionEnvironment(
-                    execution_environment,
-                ) => {
-                    log_error_to(
-                        &mut writer,
-                        "Unsupported execution environment",
-                        formatdoc! {"
-                            The `CNB_EXEC_ENV` environment variable value (`{execution_environment}`)
-                            is not supported. This buildpack currently supports `production` and
-                            `test` execution environments.
-                        "},
-                        None,
-                    );
-                }
-            },
             DotnetBuildpackConfigurationError::SolutionFileInvalidExtension(solution_file) => {
                 log_error_to(
                     &mut writer,
@@ -1019,15 +1003,6 @@ mod tests {
             DotnetBuildpackConfigurationError::VerbosityLevel(ParseVerbosityLevelError(
                 "Foo".to_string(),
             )),
-        ));
-    }
-
-    #[test]
-    fn test_parse_buildpack_configuration_unsupported_execution_environment_error() {
-        assert_error_snapshot(DotnetBuildpackError::ParseBuildpackConfiguration(
-            DotnetBuildpackConfigurationError::ExecutionEnvironment(
-                ExecutionEnvironmentError::UnsupportedExecutionEnvironment("foo".to_string()),
-            ),
         ));
     }
 

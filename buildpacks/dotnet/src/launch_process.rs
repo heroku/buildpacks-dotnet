@@ -168,6 +168,7 @@ mod tests {
         };
 
         let expected_processes = vec![Process {
+            execution_environments: vec![],
             r#type: process_type!("web"),
             command: vec![
                 "bash".to_string(),
@@ -270,6 +271,7 @@ mod tests {
         };
 
         let expected_processes = vec![Process {
+            execution_environments: vec![],
             r#type: process_type!("my-app"),
             command: vec![
                 "bash".to_string(),
@@ -344,6 +346,7 @@ mod tests {
         };
 
         let expected_processes = vec![Process {
+            execution_environments: vec![],
             r#type: process_type!("web"),
             command: vec![
                 "bash".to_string(),

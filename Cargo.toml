@@ -28,5 +28,14 @@ missing_panics_doc = "allow"
 [workspace.dependencies]
 heroku-dotnet-utils = { path = "./shared/dotnet-utils" }
 
+[patch.crates-io]
+libcnb = { git = "https://github.com/heroku/libcnb.rs", rev = "7e604d0ceefa42d7d9f2dd64ae88d447132bbae0" }
+libcnb-common = { git = "https://github.com/heroku/libcnb.rs", rev = "7e604d0ceefa42d7d9f2dd64ae88d447132bbae0" }
+libcnb-data = { git = "https://github.com/heroku/libcnb.rs", rev = "7e604d0ceefa42d7d9f2dd64ae88d447132bbae0" }
+libcnb-package = { git = "https://github.com/heroku/libcnb.rs", rev = "7e604d0ceefa42d7d9f2dd64ae88d447132bbae0" }
+libcnb-proc-macros = { git = "https://github.com/heroku/libcnb.rs", rev = "7e604d0ceefa42d7d9f2dd64ae88d447132bbae0" }
+libcnb-test = { git = "https://github.com/heroku/libcnb.rs", rev = "7e604d0ceefa42d7d9f2dd64ae88d447132bbae0" }
+libherokubuildpack = { git = "https://github.com/heroku/libcnb.rs", rev = "7e604d0ceefa42d7d9f2dd64ae88d447132bbae0" }
+
 [profile.release]
 strip = true

@@ -134,7 +134,7 @@ jobs:
       - name: Pull run image
         run: docker pull heroku/heroku:26
       - name: Install libcnb-cargo for `cargo libcnb package` command
-        run: cargo install libcnb-cargo
+        run: cargo install --locked --git https://github.com/heroku/libcnb.rs --rev 7e604d0ceefa42d7d9f2dd64ae88d447132bbae0 libcnb-cargo
       - name: Compile buildpack
         run: cargo libcnb package --target aarch64-unknown-linux-musl
       - name: "PRINT: Getting started guide output"
